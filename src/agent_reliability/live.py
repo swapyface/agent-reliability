@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 from .core import run_trial, summarize
 from .suites import load_suite
+from .diagnostics import diagnostic_summary, failure_label
 from .model_harness import ModelAgent
 from .openai_backend import OpenAIBackend
 
@@ -44,7 +45,8 @@ def main():
                           "output_tokens": backend.output_tokens})
     result = {"model": args.model, "suite": suite.id, "suite_sha256": suite.digest, "summary": summarize(rows),
               "usage": {key: sum(u[key] for u in usage) for key in usage[0]},
-              "traces": [asdict(row) for row in rows]}
+              "diagnostics": diagnostic_summary(rows, suite.categories),
+              "traces": [dict(asdict(row), failure_label=failure_label(row)) for row in rows]}
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps({k: v for k, v in result.items() if k != "traces"}, indent=2))
