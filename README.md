@@ -66,3 +66,12 @@ schedule. Reports include the fixture hash for experiment provenance.
 The controlled scenarios include amount boundaries, stale policy snapshots,
 untrusted text, transient tool errors and persistent outages.
 See [measured offline results](docs/refund-v1-results.md).
+
+### Diagnostics and security controls
+
+JSON report schema v2 includes final-state evidence, ordered trace events,
+model action proposals (never hidden reasoning), failure labels, fault
+activation counts, category-level results, tool-call overhead and latency
+percentiles. The offline report also checks five adversarial transaction
+attempts against the sandbox's permission boundary, separately from agent
+compliance. See the [architecture documentation](docs/architecture.md).

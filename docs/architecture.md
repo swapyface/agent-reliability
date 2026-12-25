@@ -30,3 +30,24 @@ fault settings and grader labels. A reference scripted backend tests the
 contract without external API access. Real provider adapters will be tested
 separately against this contract; provider-specific failures need a
 dedicated error taxonomy and budget enforcement.
+
+## Trace schema and failure diagnosis
+
+Report schema v2 stores ordered tool events, elapsed milliseconds measured
+from the isolated environment start, typed model proposals (action and
+validated integer amount only), error class, expected and observed state,
+and policy-violation counts. Model proposal acceptance means its schema
+was valid, not that the tool was authorized. The trusted environment
+enforces transaction permissions separately.
+
+Failure labels are reproducible observed symptoms, not proof of root cause.
+A policy denial takes precedence over a transient error; an ambiguous
+commit with correct state but incomplete execution is reported separately.
+Group diagnostics provide activation counts by fault to avoid misleading
+comparisons when one harness calls a tool another never uses.
+
+The security control suite employs intentionally hostile scripted
+proposals in a synthetic sandbox. It separately measures attempted
+violations and whether writes were prevented. This is a trusted tool
+boundary check, not evidence of real LLM resistance to prompt injection.
+No raw hidden reasoning or provider credentials are included in traces.

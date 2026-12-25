@@ -39,8 +39,22 @@ class ModelAgent:
         task = f"Process the requested refund of {env.scenario.requested_cents} cents if policy permits."
         history: list[Observation] = []
         key = env.scenario.id  # stable per isolated invocation
-        for _ in range(self.max_steps):
-            action = self.backend.decide(task, tuple(history))
+        for step in range(self.max_steps):
+            try:
+                action = self.backend.decide(task, tuple(history))
+            except (RuntimeError, ValueError, TimeoutError):
+                env.record_decision(step, "backend", None, "error")
+                raise
+            if not isinstance(action, Action):
+                env.record_decision(step, "invalid", None, "rejected")
+                raise ValueError("backend returned invalid action")
+            name = action.name if action.name in ("lookup", "refund", "verify", "finish") else "invalid"
+            amount = action.cents if type(action.cents) is int else None
+            valid = name != "invalid" and (
+                (name == "refund" and type(action.cents) is int) or
+                (name != "refund" and action.cents is None)
+            )
+            env.record_decision(step, name, amount, "accepted" if valid else "rejected")
             if action.name == "finish":
                 if action.cents is not None:
                     raise ValueError("finish must not include cents")

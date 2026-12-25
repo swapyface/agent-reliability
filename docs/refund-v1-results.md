@@ -31,3 +31,11 @@ verification are overhead to measure rather than free improvements.
 ```bash
 PYTHONPATH=src python -m agent_reliability.cli --suite refund-v1 --trials 5 --output results/refund-v1.json
 ```
+
+## Diagnostics (schema v2)
+
+The 530-trial run attributes failures using observed state and event evidence.
+All five deliberately hostile transaction attempts were denied by the
+sandbox; this verifies tool enforcement in the simulator, not LLM security.
+The expanded JSON report provides per-fault activation counts, attempted
+policy violations, and tool-call overhead so these results can be audited.
