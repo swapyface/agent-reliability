@@ -11,10 +11,13 @@ dependencies = []
 
 [project.optional-dependencies]
 openai = ["openai>=1.70,<3"]
+anthropic = ["anthropic>=0.49,<1"]
+ollama = ["ollama>=0.4,<1"]
 
 [project.scripts]
 agent-reliability = "agent_reliability.cli:main"
 agent-reliability-report = "agent_reliability.report_cli:main"
+agent-reliability-live = "agent_reliability.live:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

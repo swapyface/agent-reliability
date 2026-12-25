@@ -87,3 +87,19 @@ agent-reliability-report explore results/refund-v1.json --html results/report.ht
 ```
 
 The gate requires exact fixture identity and five trials per scenario. CI rejects missing or duplicate trials, unauthorized attempts, regressions on recoverable cases, fabricated success during persistent outages and excessive tool-call overhead. The scenario-resampling interval reflects variability across the synthetic task mix, not real LLM sampling. CI installs the package and uploads a private portable HTML report and JSON evidence.
+
+### Additional model adapters
+
+All providers share one validated action contract. The simulator, not the model, enforces transaction permissions. Install the corresponding optional SDK before running a live test.
+
+```bash
+pip install -e '.[anthropic]'
+agent-reliability-live --provider anthropic --model YOUR_MODEL_ID --allow-paid-api --output results/claude.json
+
+pip install -e '.[ollama]'
+agent-reliability-live --provider ollama --model YOUR_LOCAL_MODEL --allow-local-runtime --output results/local.json
+```
+
+OpenAI and Anthropic require explicit paid-use opt-in and user-managed credentials. Ollama requires explicit local-runtime opt-in, connects only to the loopback server, rejects cloud-tagged model names, and assumes a preinstalled local model and a server configured for local-only inference. The server's own network and routing configuration is outside the harness's control. All live providers use per-trial step/call limits and output token caps; these are not dollar or total input-token limits. All adapters are mock-tested only, not live-validated.
+
+References: [Claude Messages API](https://platform.claude.com/docs/en/api/python/messages), [Ollama structured outputs](https://ollama.com/blog/structured-outputs).
