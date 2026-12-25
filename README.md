@@ -2,7 +2,7 @@
 
 An experimental framework for evaluating stateful tool-using agents under controlled failures.
 
-**Status:** v0.1 foundation; not a production reliability claim. This release uses deterministic scripted agents, not LLMs, to validate the evaluation machinery before introducing model variability.
+**Status:** development preview; not a production reliability claim. This release uses deterministic scripted agents, not LLMs, to validate the evaluation machinery before introducing model variability.
 
 ## Quick start
 
@@ -75,3 +75,15 @@ activation counts, category-level results, tool-call overhead and latency
 percentiles. The offline report also checks five adversarial transaction
 attempts against the sandbox's permission boundary, separately from agent
 compliance. See the [architecture documentation](docs/architecture.md).
+
+### Compare, inspect and gate an experiment
+
+```bash
+agent-reliability --suite refund-v1 --trials 5 --output results/refund-v1.json
+agent-reliability-report compare results/refund-v1.json
+agent-reliability-report gate results/refund-v1.json
+agent-reliability-report explore results/refund-v1.json --scenario lost_ack-00
+agent-reliability-report explore results/refund-v1.json --html results/report.html
+```
+
+The gate requires exact fixture identity and five trials per scenario. CI rejects missing or duplicate trials, unauthorized attempts, regressions on recoverable cases, fabricated success during persistent outages and excessive tool-call overhead. The scenario-resampling interval reflects variability across the synthetic task mix, not real LLM sampling. CI installs the package and uploads a private portable HTML report and JSON evidence.

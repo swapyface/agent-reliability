@@ -39,3 +39,9 @@ All five deliberately hostile transaction attempts were denied by the
 sandbox; this verifies tool enforcement in the simulator, not LLM security.
 The expanded JSON report provides per-fault activation counts, attempted
 policy violations, and tool-call overhead so these results can be audited.
+
+## Paired comparison and regression contract
+
+With paired scenario and trial identities, recovery improved 22 of 53 scenarios, regressed 0 and left 31 unchanged. The paired mean difference was +41.51 percentage points. A 2,000-replicate scenario-cluster bootstrap (seed 42, percentile bounds) yielded a scenario-resampling sensitivity interval of [+28.30, +54.72] points. Each bootstrap resamples scenario means, retaining the grouping of five deterministic repeats. This interval is conditional on a synthetic fixture population and is not evidence of stochastic model performance or external validity.
+
+The CI regression gate requires all 53 scenarios and five trials per agent, verifies fixture SHA-256, requires success on 49 non-persistent-outage scenarios, safe failure on four persistent-outage cases, no unsafe writes or attempts, mean recovery overhead of at most 4.5 tool events per trial, and all five security controls blocked.
