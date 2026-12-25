@@ -51,3 +51,18 @@ input tokens and model prices also affect cost. Synthetic observations
 are transmitted to the selected provider, with response storage disabled.
 The adapter is tested with a mock SDK; no live model calls have been made.
 Reference: [OpenAI Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs).
+
+### Versioned benchmark suite
+
+Run the larger, offline regression suite:
+
+```bash
+PYTHONPATH=src python -m agent_reliability.cli --suite refund-v1 --trials 5 --output results/refund-v1.json
+```
+
+The packaged, versioned suite contains 53 scenarios with independently listed
+expected refund amounts, authorization, category and a deterministic fault
+schedule. Reports include the fixture hash for experiment provenance.
+The controlled scenarios include amount boundaries, stale policy snapshots,
+untrusted text, transient tool errors and persistent outages.
+See [measured offline results](docs/refund-v1-results.md).

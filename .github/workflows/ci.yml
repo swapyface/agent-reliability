@@ -14,3 +14,4 @@ jobs:
           python-version: '3.12'
       - run: PYTHONPATH=src python -m unittest discover -s tests -v
       - run: PYTHONPATH=src python -m agent_reliability.cli --trials 5 --output results/smoke.json
+      - run: PYTHONPATH=src python -m agent_reliability.cli --suite refund-v1 --trials 5 --output results/refund-v1.json

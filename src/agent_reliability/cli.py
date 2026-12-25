@@ -3,23 +3,27 @@ import argparse
 from dataclasses import asdict
 import json
 from pathlib import Path
-from .core import BaselineAgent, ReliableAgent, benchmark, run_trial, summarize
+from .core import BaselineAgent, ReliableAgent, run_trial, summarize
+from .suites import load_suite
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--suite", choices=("smoke", "refund-v1"), default="smoke")
     parser.add_argument("--trials", type=int, default=5)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     if args.trials < 1:
         parser.error("--trials must be positive")
+    suite = load_suite(args.suite)
     report = {}
     for agent in (BaselineAgent(), ReliableAgent()):
-        rows = [run_trial(agent, scenario, i) for scenario in benchmark() for i in range(args.trials)]
+        rows = [run_trial(agent, scenario, i) for scenario in suite.scenarios for i in range(args.trials)]
         report[agent.name] = {"summary": summarize(rows), "traces": [asdict(r) for r in rows]}
     print(json.dumps({k: v["summary"] for k, v in report.items()}, indent=2))
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
+        report["_metadata"] = {"suite": suite.id, "suite_sha256": suite.digest, "categories": suite.categories}
         args.output.write_text(json.dumps(report, indent=2) + "\n")
 
 

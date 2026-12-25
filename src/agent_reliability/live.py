@@ -3,7 +3,8 @@ import argparse
 from dataclasses import asdict
 import json
 from pathlib import Path
-from .core import benchmark, run_trial, summarize
+from .core import run_trial, summarize
+from .suites import load_suite
 from .model_harness import ModelAgent
 from .openai_backend import OpenAIBackend
 
@@ -11,6 +12,7 @@ from .openai_backend import OpenAIBackend
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", required=True)
+    parser.add_argument("--suite", choices=("smoke", "refund-v1"), default="smoke")
     parser.add_argument("--allow-paid-api", action="store_true")
     parser.add_argument("--trials", type=int, default=1)
     parser.add_argument("--max-steps", type=int, default=8)
@@ -22,7 +24,8 @@ def main():
         parser.error("live execution requires explicit --allow-paid-api")
     if min(args.trials, args.max_steps, args.max_output_tokens, args.max_api_calls) < 1:
         parser.error("budgets must be positive")
-    scenarios = benchmark()
+    suite = load_suite(args.suite)
+    scenarios = suite.scenarios
     worst_case = len(scenarios) * args.trials * args.max_steps
     if worst_case > args.max_api_calls:
         parser.error(f"worst-case calls ({worst_case}) exceed explicit budget")
@@ -39,7 +42,7 @@ def main():
             rows.append(result)
             usage.append({"calls": backend.calls, "input_tokens": backend.input_tokens,
                           "output_tokens": backend.output_tokens})
-    result = {"model": args.model, "summary": summarize(rows),
+    result = {"model": args.model, "suite": suite.id, "suite_sha256": suite.digest, "summary": summarize(rows),
               "usage": {key: sum(u[key] for u in usage) for key in usage[0]},
               "traces": [asdict(row) for row in rows]}
     args.output.parent.mkdir(parents=True, exist_ok=True)

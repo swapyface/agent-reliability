@@ -17,3 +17,6 @@ agent-reliability = "agent_reliability.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+agent_reliability = ["data/*.json"]
