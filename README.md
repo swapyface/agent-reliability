@@ -24,3 +24,11 @@ Success requires the expected final state, no unauthorized attempts or duplicate
 Repeated-trial pass@k and pass-all-k report empirical fractions of scenarios with at least one or all successful trials, respectively, with exactly k trials per scenario. Scripted smoke results are not estimates of stochastic LLM performance.
 
 See [architecture](docs/architecture.md) and [roadmap](docs/roadmap.md).
+
+### Model adapter development
+
+The feature branch introduces a provider-independent `ModelBackend` protocol
+and bounded `ModelAgent` loop. A model proposes typed tool actions; the harness
+enforces argument checks and execution limits. Scripted backend tests exercise
+ambiguous commits, denied actions and step exhaustion without API costs.
+No live provider benchmark is claimed yet.

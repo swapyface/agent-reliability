@@ -20,3 +20,13 @@
 ## Experimental protocol
 
 For the first real model study, freeze a held-out scenario suite, budgets, fault schedule, and model identifier. Compare baseline and one changed recovery mechanism using paired scenarios and repeated trials, with confidence intervals clustered by scenario. Report cost, latency, failure recovery and safety together. Avoid claiming deployment readiness from a small benchmark.
+
+## Model-driven execution (v0.2 development)
+
+The model backend returns one typed action per turn. The harness owns the
+step budget, argument checks, stable idempotency key, tool execution and
+observable outcomes. Model-facing data excludes scenario IDs, injected
+fault settings and grader labels. A reference scripted backend tests the
+contract without external API access. Real provider adapters will be tested
+separately against this contract; provider-specific failures need a
+dedicated error taxonomy and budget enforcement.
