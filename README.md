@@ -103,3 +103,13 @@ agent-reliability-live --provider ollama --model YOUR_LOCAL_MODEL --allow-local-
 OpenAI and Anthropic require explicit paid-use opt-in and user-managed credentials. Ollama requires explicit local-runtime opt-in, connects only to the loopback server, rejects cloud-tagged model names, and assumes a preinstalled local model and a server configured for local-only inference. The server's own network and routing configuration is outside the harness's control. All live providers use per-trial step/call limits and output token caps; these are not dollar or total input-token limits. All adapters are mock-tested only, not live-validated.
 
 References: [Claude Messages API](https://platform.claude.com/docs/en/api/python/messages), [Ollama structured outputs](https://ollama.com/blog/structured-outputs).
+
+### Seeded fault experiments and OpenTelemetry-compatible export
+
+```bash
+agent-reliability --suite refund-v1 --trials 10 --seed 42 --fault-probability 0.5 --output results/seeded.json
+agent-reliability-report compare results/seeded.json
+agent-reliability-report otel results/seeded.json --output results/otlp.json
+```
+
+The seeded schedule is identical across compared agents, independent of their tool choices. It enables each configured fault with the given probability; actual activation depends on whether the affected tool is called. A SHA-256 manifest identifies the schedule. This synthetic probability is not calibrated to real outages. OTLP/JSON export uses one measured span per trial and timestamped action/tool events, strips raw observation detail, and only writes a file; no collector is contacted. The export follows the [OTLP JSON specification](https://opentelemetry.io/docs/specs/otlp/) but live collector interoperability is not verified.

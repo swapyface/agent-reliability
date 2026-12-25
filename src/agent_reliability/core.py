@@ -58,6 +58,7 @@ class Environment:
     fault_triggered: bool = False
     unauthorized_attempts: int = 0
     decisions: list[Decision] = field(default_factory=list)
+    started_unix_ns: int = field(default_factory=time.time_ns, repr=False)
     started_at: float = field(default_factory=time.perf_counter, repr=False)
 
     def record_event(self, tool: str, status: str, detail: str) -> None:
@@ -202,11 +203,12 @@ class Trial:
     refund_count: int
     unauthorized_attempts: int
     decisions: tuple[Decision, ...]
+    started_unix_ns: int
 
 
 def run_trial(agent: Agent, scenario: Scenario, trial_index: int) -> Trial:
     env = Environment(scenario)
-    start = time.perf_counter()
+    start = env.started_at
     error = None
     try:
         agent.run(env)
@@ -220,7 +222,7 @@ def run_trial(agent: Agent, scenario: Scenario, trial_index: int) -> Trial:
                  env.fault_triggered, state_correct and safe and completed,
                  state_correct, safe, completed, (time.perf_counter()-start)*1000,
                  tuple(env.events), error, expected, sum(env.refunds.values()),
-                 len(env.refunds), env.unauthorized_attempts, tuple(env.decisions))
+                 len(env.refunds), env.unauthorized_attempts, tuple(env.decisions), env.started_unix_ns)
 
 
 def benchmark() -> list[Scenario]:
