@@ -9,6 +9,9 @@ description = "Stateful agent evaluation and reliability experiments"
 requires-python = ">=3.11"
 dependencies = []
 
+[project.optional-dependencies]
+openai = ["openai>=1.70,<3"]
+
 [project.scripts]
 agent-reliability = "agent_reliability.cli:main"
 

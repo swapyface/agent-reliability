@@ -1,0 +1,51 @@
+"""Opt-in live benchmark CLI. Requires explicit flag and a user-owned API key."""
+import argparse
+from dataclasses import asdict
+import json
+from pathlib import Path
+from .core import benchmark, run_trial, summarize
+from .model_harness import ModelAgent
+from .openai_backend import OpenAIBackend
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--model", required=True)
+    parser.add_argument("--allow-paid-api", action="store_true")
+    parser.add_argument("--trials", type=int, default=1)
+    parser.add_argument("--max-steps", type=int, default=8)
+    parser.add_argument("--max-output-tokens", type=int, default=512)
+    parser.add_argument("--max-api-calls", type=int, default=48)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    if not args.allow_paid_api:
+        parser.error("live execution requires explicit --allow-paid-api")
+    if min(args.trials, args.max_steps, args.max_output_tokens, args.max_api_calls) < 1:
+        parser.error("budgets must be positive")
+    scenarios = benchmark()
+    worst_case = len(scenarios) * args.trials * args.max_steps
+    if worst_case > args.max_api_calls:
+        parser.error(f"worst-case calls ({worst_case}) exceed explicit budget")
+    try:
+        from openai import OpenAI
+    except ImportError:
+        parser.error("install agent-reliability[openai]")
+    client = OpenAI(max_retries=0, timeout=30.0)
+    rows, usage = [], []
+    for scenario in scenarios:
+        for i in range(args.trials):
+            backend = OpenAIBackend(client, args.model, args.max_output_tokens, args.max_steps)
+            result = run_trial(ModelAgent(backend, args.max_steps, args.model), scenario, i)
+            rows.append(result)
+            usage.append({"calls": backend.calls, "input_tokens": backend.input_tokens,
+                          "output_tokens": backend.output_tokens})
+    result = {"model": args.model, "summary": summarize(rows),
+              "usage": {key: sum(u[key] for u in usage) for key in usage[0]},
+              "traces": [asdict(row) for row in rows]}
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(result, indent=2) + "\n")
+    print(json.dumps({k: v for k, v in result.items() if k != "traces"}, indent=2))
+
+
+if __name__ == "__main__":
+    main()
