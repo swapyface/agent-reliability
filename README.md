@@ -32,3 +32,22 @@ and bounded `ModelAgent` loop. A model proposes typed tool actions; the harness
 enforces argument checks and execution limits. Scripted backend tests exercise
 ambiguous commits, denied actions and step exhaustion without API costs.
 No live provider benchmark is claimed yet.
+
+### Optional OpenAI adapter
+
+The default benchmark is offline. A live run can incur API charges and is
+disabled unless explicitly requested. Install the optional SDK with
+`pip install -e '.[openai]'`, configure your own `OPENAI_API_KEY` outside
+the repository, and choose a model supporting structured outputs:
+
+```bash
+python -m agent_reliability.live --model YOUR_MODEL_ID \
+  --allow-paid-api --trials 1 --max-api-calls 48 --output results/live.json
+```
+
+The CLI enforces a worst-case API-call cap, per-agent steps, per-call output
+token caps and 30-second request timeouts. These are not dollar limits;
+input tokens and model prices also affect cost. Synthetic observations
+are transmitted to the selected provider, with response storage disabled.
+The adapter is tested with a mock SDK; no live model calls have been made.
+Reference: [OpenAI Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs).
