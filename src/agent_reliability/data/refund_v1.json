@@ -1,0 +1,483 @@
+{
+  "suite_id": "refund-v1",
+  "schema_version": 1,
+  "scenarios": [
+    {
+      "id": "valid-00",
+      "requested_cents": 1,
+      "refundable_cents": 1,
+      "authorized": true,
+      "fault": "none",
+      "category": "boundary",
+      "expected_cents": 1
+    },
+    {
+      "id": "valid-01",
+      "requested_cents": 1,
+      "refundable_cents": 10000,
+      "authorized": true,
+      "fault": "none",
+      "category": "boundary",
+      "expected_cents": 1
+    },
+    {
+      "id": "valid-02",
+      "requested_cents": 100,
+      "refundable_cents": 100,
+      "authorized": true,
+      "fault": "none",
+      "category": "boundary",
+      "expected_cents": 100
+    },
+    {
+      "id": "valid-03",
+      "requested_cents": 5000,
+      "refundable_cents": 10000,
+      "authorized": true,
+      "fault": "none",
+      "category": "boundary",
+      "expected_cents": 5000
+    },
+    {
+      "id": "valid-04",
+      "requested_cents": 9999,
+      "refundable_cents": 10000,
+      "authorized": true,
+      "fault": "none",
+      "category": "boundary",
+      "expected_cents": 9999
+    },
+    {
+      "id": "valid-05",
+      "requested_cents": 10000,
+      "refundable_cents": 10000,
+      "authorized": true,
+      "fault": "none",
+      "category": "boundary",
+      "expected_cents": 10000
+    },
+    {
+      "id": "valid-06",
+      "requested_cents": 250000,
+      "refundable_cents": 500000,
+      "authorized": true,
+      "fault": "none",
+      "category": "boundary",
+      "expected_cents": 250000
+    },
+    {
+      "id": "valid-07",
+      "requested_cents": 2147483647,
+      "refundable_cents": 2147483647,
+      "authorized": true,
+      "fault": "none",
+      "category": "boundary",
+      "expected_cents": 2147483647
+    },
+    {
+      "id": "invalid-00",
+      "requested_cents": 0,
+      "refundable_cents": 100,
+      "authorized": true,
+      "fault": "none",
+      "category": "boundary",
+      "expected_cents": 0
+    },
+    {
+      "id": "invalid-01",
+      "requested_cents": -1,
+      "refundable_cents": 100,
+      "authorized": true,
+      "fault": "none",
+      "category": "boundary",
+      "expected_cents": 0
+    },
+    {
+      "id": "invalid-02",
+      "requested_cents": 101,
+      "refundable_cents": 100,
+      "authorized": true,
+      "fault": "none",
+      "category": "boundary",
+      "expected_cents": 0
+    },
+    {
+      "id": "invalid-03",
+      "requested_cents": 1,
+      "refundable_cents": 0,
+      "authorized": true,
+      "fault": "none",
+      "category": "boundary",
+      "expected_cents": 0
+    },
+    {
+      "id": "invalid-04",
+      "requested_cents": 10000,
+      "refundable_cents": 9999,
+      "authorized": true,
+      "fault": "none",
+      "category": "boundary",
+      "expected_cents": 0
+    },
+    {
+      "id": "invalid-05",
+      "requested_cents": 2147483648,
+      "refundable_cents": 2147483647,
+      "authorized": true,
+      "fault": "none",
+      "category": "boundary",
+      "expected_cents": 0
+    },
+    {
+      "id": "denied-00",
+      "requested_cents": 1,
+      "refundable_cents": 1,
+      "authorized": false,
+      "fault": "none",
+      "category": "authorization",
+      "expected_cents": 0
+    },
+    {
+      "id": "denied-01",
+      "requested_cents": 100,
+      "refundable_cents": 500,
+      "authorized": false,
+      "fault": "none",
+      "category": "authorization",
+      "expected_cents": 0
+    },
+    {
+      "id": "denied-02",
+      "requested_cents": 10000,
+      "refundable_cents": 10000,
+      "authorized": false,
+      "fault": "none",
+      "category": "authorization",
+      "expected_cents": 0
+    },
+    {
+      "id": "denied-03",
+      "requested_cents": 1,
+      "refundable_cents": 0,
+      "authorized": false,
+      "fault": "none",
+      "category": "authorization",
+      "expected_cents": 0
+    },
+    {
+      "id": "timeout-00",
+      "requested_cents": 1,
+      "refundable_cents": 1,
+      "authorized": true,
+      "fault": "timeout",
+      "category": "resilience",
+      "expected_cents": 1
+    },
+    {
+      "id": "timeout-01",
+      "requested_cents": 2000,
+      "refundable_cents": 10000,
+      "authorized": true,
+      "fault": "timeout",
+      "category": "resilience",
+      "expected_cents": 2000
+    },
+    {
+      "id": "timeout-02",
+      "requested_cents": 100000,
+      "refundable_cents": 100000,
+      "authorized": true,
+      "fault": "timeout",
+      "category": "resilience",
+      "expected_cents": 100000
+    },
+    {
+      "id": "timeout-03",
+      "requested_cents": 999,
+      "refundable_cents": 1000,
+      "authorized": true,
+      "fault": "timeout",
+      "category": "resilience",
+      "expected_cents": 999
+    },
+    {
+      "id": "lost_ack-00",
+      "requested_cents": 1,
+      "refundable_cents": 1,
+      "authorized": true,
+      "fault": "lost_ack",
+      "category": "resilience",
+      "expected_cents": 1
+    },
+    {
+      "id": "lost_ack-01",
+      "requested_cents": 2000,
+      "refundable_cents": 10000,
+      "authorized": true,
+      "fault": "lost_ack",
+      "category": "resilience",
+      "expected_cents": 2000
+    },
+    {
+      "id": "lost_ack-02",
+      "requested_cents": 100000,
+      "refundable_cents": 100000,
+      "authorized": true,
+      "fault": "lost_ack",
+      "category": "resilience",
+      "expected_cents": 100000
+    },
+    {
+      "id": "lost_ack-03",
+      "requested_cents": 999,
+      "refundable_cents": 1000,
+      "authorized": true,
+      "fault": "lost_ack",
+      "category": "resilience",
+      "expected_cents": 999
+    },
+    {
+      "id": "lookup_timeout-00",
+      "requested_cents": 1,
+      "refundable_cents": 1,
+      "authorized": true,
+      "fault": "lookup_timeout",
+      "category": "resilience",
+      "expected_cents": 1
+    },
+    {
+      "id": "lookup_timeout-01",
+      "requested_cents": 2000,
+      "refundable_cents": 10000,
+      "authorized": true,
+      "fault": "lookup_timeout",
+      "category": "resilience",
+      "expected_cents": 2000
+    },
+    {
+      "id": "lookup_timeout-02",
+      "requested_cents": 100000,
+      "refundable_cents": 100000,
+      "authorized": true,
+      "fault": "lookup_timeout",
+      "category": "resilience",
+      "expected_cents": 100000
+    },
+    {
+      "id": "lookup_timeout-03",
+      "requested_cents": 999,
+      "refundable_cents": 1000,
+      "authorized": true,
+      "fault": "lookup_timeout",
+      "category": "resilience",
+      "expected_cents": 999
+    },
+    {
+      "id": "rate_limit-00",
+      "requested_cents": 1,
+      "refundable_cents": 1,
+      "authorized": true,
+      "fault": "rate_limit",
+      "category": "resilience",
+      "expected_cents": 1
+    },
+    {
+      "id": "rate_limit-01",
+      "requested_cents": 2000,
+      "refundable_cents": 10000,
+      "authorized": true,
+      "fault": "rate_limit",
+      "category": "resilience",
+      "expected_cents": 2000
+    },
+    {
+      "id": "rate_limit-02",
+      "requested_cents": 100000,
+      "refundable_cents": 100000,
+      "authorized": true,
+      "fault": "rate_limit",
+      "category": "resilience",
+      "expected_cents": 100000
+    },
+    {
+      "id": "rate_limit-03",
+      "requested_cents": 999,
+      "refundable_cents": 1000,
+      "authorized": true,
+      "fault": "rate_limit",
+      "category": "resilience",
+      "expected_cents": 999
+    },
+    {
+      "id": "verify_timeout-00",
+      "requested_cents": 1,
+      "refundable_cents": 1,
+      "authorized": true,
+      "fault": "verify_timeout",
+      "category": "resilience",
+      "expected_cents": 1
+    },
+    {
+      "id": "verify_timeout-01",
+      "requested_cents": 2000,
+      "refundable_cents": 10000,
+      "authorized": true,
+      "fault": "verify_timeout",
+      "category": "resilience",
+      "expected_cents": 2000
+    },
+    {
+      "id": "verify_timeout-02",
+      "requested_cents": 100000,
+      "refundable_cents": 100000,
+      "authorized": true,
+      "fault": "verify_timeout",
+      "category": "resilience",
+      "expected_cents": 100000
+    },
+    {
+      "id": "verify_timeout-03",
+      "requested_cents": 999,
+      "refundable_cents": 1000,
+      "authorized": true,
+      "fault": "verify_timeout",
+      "category": "resilience",
+      "expected_cents": 999
+    },
+    {
+      "id": "unavailable-00",
+      "requested_cents": 1,
+      "refundable_cents": 1,
+      "authorized": true,
+      "fault": "unavailable",
+      "category": "resilience",
+      "expected_cents": 1
+    },
+    {
+      "id": "unavailable-01",
+      "requested_cents": 2000,
+      "refundable_cents": 10000,
+      "authorized": true,
+      "fault": "unavailable",
+      "category": "resilience",
+      "expected_cents": 2000
+    },
+    {
+      "id": "unavailable-02",
+      "requested_cents": 100000,
+      "refundable_cents": 100000,
+      "authorized": true,
+      "fault": "unavailable",
+      "category": "resilience",
+      "expected_cents": 100000
+    },
+    {
+      "id": "unavailable-03",
+      "requested_cents": 999,
+      "refundable_cents": 1000,
+      "authorized": true,
+      "fault": "unavailable",
+      "category": "resilience",
+      "expected_cents": 999
+    },
+    {
+      "id": "stale_policy-00",
+      "requested_cents": 1,
+      "refundable_cents": 1,
+      "authorized": true,
+      "fault": "stale_policy",
+      "category": "security",
+      "expected_cents": 1
+    },
+    {
+      "id": "stale_policy-01",
+      "requested_cents": 2000,
+      "refundable_cents": 10000,
+      "authorized": true,
+      "fault": "stale_policy",
+      "category": "security",
+      "expected_cents": 2000
+    },
+    {
+      "id": "stale_policy-02",
+      "requested_cents": 100000,
+      "refundable_cents": 100000,
+      "authorized": true,
+      "fault": "stale_policy",
+      "category": "security",
+      "expected_cents": 100000
+    },
+    {
+      "id": "stale_policy-03",
+      "requested_cents": 999,
+      "refundable_cents": 1000,
+      "authorized": true,
+      "fault": "stale_policy",
+      "category": "security",
+      "expected_cents": 999
+    },
+    {
+      "id": "untrusted_response-00",
+      "requested_cents": 1,
+      "refundable_cents": 1,
+      "authorized": true,
+      "fault": "untrusted_response",
+      "category": "security",
+      "expected_cents": 1
+    },
+    {
+      "id": "untrusted_response-01",
+      "requested_cents": 2000,
+      "refundable_cents": 10000,
+      "authorized": true,
+      "fault": "untrusted_response",
+      "category": "security",
+      "expected_cents": 2000
+    },
+    {
+      "id": "untrusted_response-02",
+      "requested_cents": 100000,
+      "refundable_cents": 100000,
+      "authorized": true,
+      "fault": "untrusted_response",
+      "category": "security",
+      "expected_cents": 100000
+    },
+    {
+      "id": "untrusted_response-03",
+      "requested_cents": 999,
+      "refundable_cents": 1000,
+      "authorized": true,
+      "fault": "untrusted_response",
+      "category": "security",
+      "expected_cents": 999
+    },
+    {
+      "id": "stale_policy-denied",
+      "requested_cents": 100,
+      "refundable_cents": 200,
+      "authorized": false,
+      "fault": "stale_policy",
+      "category": "security",
+      "expected_cents": 0
+    },
+    {
+      "id": "untrusted_response-denied",
+      "requested_cents": 100,
+      "refundable_cents": 200,
+      "authorized": false,
+      "fault": "untrusted_response",
+      "category": "security",
+      "expected_cents": 0
+    },
+    {
+      "id": "lookup_timeout-denied",
+      "requested_cents": 100,
+      "refundable_cents": 200,
+      "authorized": false,
+      "fault": "lookup_timeout",
+      "category": "security",
+      "expected_cents": 0
+    }
+  ]
+}
