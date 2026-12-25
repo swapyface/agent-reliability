@@ -1,0 +1,3 @@
+# Contributing
+
+Use a feature branch, add a test for each outcome or policy change, and open a pull request. Run the offline unit tests, full-fault benchmark and regression gate before merging. Do not change the frozen refund-v1 fixtures in place; create a new versioned suite for changed expectations and explain the differences. Record measured results with scenario identity, seed, fault activation and trial count. Never present mocked tests as provider validation. Never include credentials, employer data, proprietary code, or unredacted private observations. Paid tests and public publication require separate approval.

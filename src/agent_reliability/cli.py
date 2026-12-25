@@ -13,7 +13,7 @@ from .scheduling import schedule
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--suite", choices=("smoke", "refund-v1"), default="smoke")
+    parser.add_argument("--suite", choices=("smoke", "refund-v1", "refund-v2"), default="smoke")
     parser.add_argument("--trials", type=int, default=5)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--seed", type=int, default=42)
