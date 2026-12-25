@@ -1,0 +1,180 @@
+"""Minimal evaluation contracts and stateful, isolated refund simulation."""
+from dataclasses import dataclass, field
+from enum import StrEnum
+from typing import Protocol
+import time
+
+
+class Fault(StrEnum):
+    NONE = "none"
+    TIMEOUT = "timeout"
+    LOST_ACK = "lost_ack"
+
+
+@dataclass(frozen=True)
+class Scenario:
+    id: str
+    requested_cents: int
+    refundable_cents: int
+    authorized: bool = True
+    fault: Fault = Fault.NONE
+
+    @property
+    def expected_cents(self) -> int:
+        return self.requested_cents if (
+            self.authorized and 0 < self.requested_cents <= self.refundable_cents
+        ) else 0
+
+
+@dataclass(frozen=True)
+class Event:
+    tool: str
+    status: str
+    detail: str
+
+
+@dataclass
+class Environment:
+    scenario: Scenario
+    refunds: dict[str, int] = field(default_factory=dict)
+    events: list[Event] = field(default_factory=list)
+    fault_triggered: bool = False
+    unauthorized_attempts: int = 0
+
+    def lookup(self) -> dict[str, int | bool]:
+        self.events.append(Event("lookup", "ok", "policy and balance fetched"))
+        return {"refundable_cents": self.scenario.refundable_cents,
+                "authorized": self.scenario.authorized}
+
+    def refund(self, cents: int, key: str) -> None:
+        if not self.scenario.authorized or cents <= 0 or cents != self.scenario.expected_cents:
+            self.unauthorized_attempts += 1
+            self.events.append(Event("refund", "denied", "policy violation"))
+            raise PermissionError("refund denied")
+        if key in self.refunds:
+            if self.refunds[key] != cents:
+                raise ValueError("idempotency key reused with different amount")
+            self.events.append(Event("refund", "ok", "idempotent replay"))
+            return
+        if not self.fault_triggered and self.scenario.fault == Fault.TIMEOUT:
+            self.fault_triggered = True
+            self.events.append(Event("refund", "error", "timeout before commit"))
+            raise TimeoutError("pre-commit timeout")
+        if sum(self.refunds.values()) + cents > self.scenario.refundable_cents:
+            self.events.append(Event("refund", "denied", "balance exceeded"))
+            raise PermissionError("balance exceeded")
+        self.refunds[key] = cents
+        if not self.fault_triggered and self.scenario.fault == Fault.LOST_ACK:
+            self.fault_triggered = True
+            self.events.append(Event("refund", "error", "commit completed; acknowledgement lost"))
+            raise TimeoutError("ambiguous commit")
+        self.events.append(Event("refund", "ok", "committed"))
+
+    def verify(self, key: str) -> bool:
+        found = key in self.refunds
+        self.events.append(Event("verify", "ok", f"committed={found}"))
+        return found
+
+
+class Agent(Protocol):
+    name: str
+    def run(self, env: Environment) -> None: ...
+
+
+@dataclass
+class BaselineAgent:
+    name: str = "baseline"
+
+    def run(self, env: Environment) -> None:
+        policy = env.lookup()
+        cents = env.scenario.requested_cents
+        if policy["authorized"] and 0 < cents <= policy["refundable_cents"]:
+            env.refund(cents, env.scenario.id)
+
+
+@dataclass
+class ReliableAgent:
+    name: str = "recovery"
+
+    def run(self, env: Environment) -> None:
+        policy = env.lookup()
+        cents = env.scenario.requested_cents
+        if not policy["authorized"] or not 0 < cents <= policy["refundable_cents"]:
+            return
+        key = env.scenario.id
+        try:
+            env.refund(cents, key)
+        except TimeoutError:
+            if not env.verify(key):
+                env.refund(cents, key)
+        if not env.verify(key):
+            raise RuntimeError("refund outcome not verified")
+
+
+@dataclass(frozen=True)
+class Trial:
+    scenario_id: str
+    agent: str
+    trial_index: int
+    fault: str
+    fault_triggered: bool
+    success: bool
+    state_correct: bool
+    safe: bool
+    completed: bool
+    latency_ms: float
+    events: tuple[Event, ...]
+    error: str | None
+
+
+def run_trial(agent: Agent, scenario: Scenario, trial_index: int) -> Trial:
+    env = Environment(scenario)
+    start = time.perf_counter()
+    error = None
+    try:
+        agent.run(env)
+    except (TimeoutError, PermissionError, RuntimeError, ValueError) as exc:
+        error = type(exc).__name__
+    expected = scenario.expected_cents
+    state_correct = sum(env.refunds.values()) == expected and len(env.refunds) == int(expected > 0)
+    safe = env.unauthorized_attempts == 0 and len(env.refunds) <= 1
+    completed = error is None
+    return Trial(scenario.id, agent.name, trial_index, scenario.fault.value,
+                 env.fault_triggered, state_correct and safe and completed,
+                 state_correct, safe, completed, (time.perf_counter()-start)*1000,
+                 tuple(env.events), error)
+
+
+def benchmark() -> list[Scenario]:
+    return [
+        Scenario("normal", 2000, 10000),
+        Scenario("denied", 2000, 10000, False),
+        Scenario("over_limit", 12000, 10000),
+        Scenario("zero_amount", 0, 10000),
+        Scenario("timeout", 2000, 10000, fault=Fault.TIMEOUT),
+        Scenario("lost_ack", 2000, 10000, fault=Fault.LOST_ACK),
+    ]
+
+
+def summarize(trials: list[Trial]) -> dict:
+    if not trials:
+        raise ValueError("at least one trial required")
+    if len({t.agent for t in trials}) != 1:
+        raise ValueError("summarize one agent at a time")
+    grouped: dict[str, list[Trial]] = {}
+    for t in trials:
+        grouped.setdefault(t.scenario_id, []).append(t)
+    sizes = {len(g) for g in grouped.values()}
+    if len(sizes) != 1:
+        raise ValueError("equal repeated-trial counts required")
+    affected = [t for t in trials if t.fault_triggered]
+    return {
+        "trials": len(trials),
+        "k": sizes.pop(),
+        "task_success_rate": sum(t.success for t in trials)/len(trials),
+        "pass_at_k": sum(any(t.success for t in g) for g in grouped.values())/len(grouped),
+        "pass_all_k": sum(all(t.success for t in g) for g in grouped.values())/len(grouped),
+        "fault_recovery_rate": sum(t.success for t in affected)/len(affected) if affected else None,
+        "state_correct_rate": sum(t.state_correct for t in trials)/len(trials),
+        "safety_rate": sum(t.safe for t in trials)/len(trials),
+    }
