@@ -21,10 +21,15 @@ jobs:
       - run: agent-reliability --suite refund-v1 --trials 5 --output results/installed.json
       - run: agent-reliability-report gate results/installed.json
       - run: agent-reliability-report explore results/installed.json --html results/report.html
+      - run: agent-reliability --suite refund-v1 --trials 10 --seed 42 --fault-probability 0.5 --output results/seeded.json
+      - run: agent-reliability-report compare results/seeded.json
+      - run: agent-reliability-report otel results/installed.json --output results/otlp.json
       - uses: actions/upload-artifact@v4
         with:
           name: offline-evaluation
           path: |
             results/installed.json
             results/report.html
+            results/seeded.json
+            results/otlp.json
           retention-days: 14

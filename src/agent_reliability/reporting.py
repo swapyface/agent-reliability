@@ -37,6 +37,8 @@ def paired_comparison(report: dict, baseline: str = "baseline", candidate: str =
     a, b = indexed_trials(report, baseline), indexed_trials(report, candidate)
     if a.keys() != b.keys():
         raise ValueError("paired comparison requires identical scenario/trial identities")
+    if any(a[key]["fault"] != b[key]["fault"] for key in a):
+        raise ValueError("paired comparison requires identical scheduled faults")
     groups = defaultdict(list)
     for key in sorted(a):
         groups[key[0]].append(int(b[key]["success"]) - int(a[key]["success"]))
@@ -65,6 +67,8 @@ def regression_gate(report: dict) -> list[str]:
     suite = load_suite("refund-v1")
     meta = report["_metadata"]
     failures = []
+    if meta.get("fault_probability", 1.0) != 1.0:
+        return ["regression gate requires deterministic full fault schedule"]
     if meta.get("suite") != suite.id or meta.get("suite_sha256") != suite.digest:
         return ["fixture identity mismatch"]
     expected = {(s.id, i) for s in suite.scenarios for i in range(5)}

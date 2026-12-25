@@ -4,6 +4,7 @@ import html
 import json
 from pathlib import Path
 from .reporting import read_report, indexed_trials, paired_comparison, regression_gate
+from .otel_export import to_otlp
 
 
 def render_html(report: dict) -> str:
@@ -72,6 +73,9 @@ def main() -> None:
     explore.add_argument("--scenario")
     explore.add_argument("--failures-only", action="store_true")
     explore.add_argument("--html", type=Path)
+    otel = sub.add_parser("otel")
+    otel.add_argument("report", type=Path)
+    otel.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     try:
         report = read_report(args.report)
@@ -82,6 +86,10 @@ def main() -> None:
             print(json.dumps({"passed": not failures, "failures": failures}, indent=2))
             if failures:
                 raise SystemExit(1)
+        elif args.command == "otel":
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            args.output.write_text(json.dumps(to_otlp(report), indent=2))
+            print(args.output)
         elif args.html:
             args.html.parent.mkdir(parents=True, exist_ok=True)
             args.html.write_text(render_html(report))

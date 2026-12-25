@@ -51,3 +51,7 @@ proposals in a synthetic sandbox. It separately measures attempted
 violations and whether writes were prevented. This is a trusted tool
 boundary check, not evidence of real LLM resistance to prompt injection.
 No raw hidden reasoning or provider credentials are included in traces.
+
+## Paired seeded schedules and telemetry
+
+Fault enablement is sampled by hashing the experiment seed, scenario ID, and trial index, before execution, so all policies receive identical disturbance assignments. The schedule digest identifies realized fault assignments reproducibly. Realized activation is still outcome-dependent. Pairing checks reject differing scheduled faults; the fixed CI gate disallows sampled schedules. OTLP JSON represents an evaluation trial as one span with measured wall-clock start and monotonic elapsed duration, plus point events for tool outcomes and model proposals. It does not invent tool duration, retain raw observation text, or transmit telemetry.
