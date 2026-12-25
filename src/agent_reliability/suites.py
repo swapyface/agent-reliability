@@ -44,8 +44,8 @@ def parse_suite(raw: bytes) -> Suite:
 
 
 def load_suite(name: str) -> Suite:
-    if name == "refund-v1":
-        return parse_suite(files("agent_reliability").joinpath("data/refund_v1.json").read_bytes())
+    if name in ("refund-v1", "refund-v2"):
+        return parse_suite(files("agent_reliability").joinpath("data", name.replace("-", "_") + ".json").read_bytes())
     if name == "smoke":
         scenarios = tuple(benchmark())
         # Canonical hash includes all fixture semantics.

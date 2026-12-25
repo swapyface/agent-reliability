@@ -16,7 +16,7 @@ def main():
     parser.add_argument("--model", required=True)
     parser.add_argument("--provider", choices=("openai", "anthropic", "ollama"), default="openai")
     parser.add_argument("--allow-local-runtime", action="store_true")
-    parser.add_argument("--suite", choices=("smoke", "refund-v1"), default="smoke")
+    parser.add_argument("--suite", choices=("smoke", "refund-v1", "refund-v2"), default="smoke")
     parser.add_argument("--allow-paid-api", action="store_true")
     parser.add_argument("--trials", type=int, default=1)
     parser.add_argument("--max-steps", type=int, default=8)

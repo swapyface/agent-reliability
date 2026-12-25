@@ -4,8 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agent-reliability"
-version = "0.1.0"
-description = "Stateful agent evaluation and reliability experiments"
+version = "1.0.0"
+description = "Reproducible stateful agent evaluation and reliability experiments"
+readme = "README.md"
+license = {text = "Apache-2.0"}
+keywords = ["ai-agents", "evaluation", "reliability", "fault-injection"]
 requires-python = ">=3.11"
 dependencies = []
 

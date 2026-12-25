@@ -24,6 +24,9 @@ jobs:
       - run: agent-reliability --suite refund-v1 --trials 10 --seed 42 --fault-probability 0.5 --output results/seeded.json
       - run: agent-reliability-report compare results/seeded.json
       - run: agent-reliability-report otel results/installed.json --output results/otlp.json
+      - run: agent-reliability --suite refund-v2 --trials 3 --output results/coverage.json
+      - run: agent-reliability-report compare results/coverage.json
+      - run: python -c "from importlib.metadata import version; from agent_reliability import __version__; assert version('agent-reliability') == __version__ == '1.0.0'"
       - uses: actions/upload-artifact@v4
         with:
           name: offline-evaluation
@@ -32,4 +35,5 @@ jobs:
             results/report.html
             results/seeded.json
             results/otlp.json
+            results/coverage.json
           retention-days: 14
