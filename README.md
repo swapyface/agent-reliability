@@ -147,3 +147,19 @@ replayed, and the report includes per-trial measured backend latency, call
 counts, synthetic token proxies, hypothetical cost, and replay verification.
 See [offline experiment findings](docs/matrix-results.md). No model inference
 or API calls are performed by this command.
+
+### Configurable multi-fault schedules
+
+```bash
+python -m agent_reliability.multifault --trials 2 --output results/multifault.json
+```
+
+A separate synthetic suite compares baseline, existing recovery, and bounded
+recovery under co-occurring faults. Use `--config` for a local fixture JSON
+following the packaged `multifault_v1.json` schema. Rules specify fault type,
+one-based eligible tool-attempt ordinal, and count (null = persistent).
+Same-tool overlaps are rejected; a refund rejected by the authoritative policy
+or answered by idempotency never activates a write fault. Each trial stores
+planned and activated rules, tool attempts, and state/safety/completion results.
+The seeded probability enables/disables the entire plan per trial, shared across
+agents. No external requests. See [multi-fault findings](docs/multifault-results.md).
