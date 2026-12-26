@@ -9,6 +9,19 @@ from .action_contract import parse_action, task_payload
 from .model_harness import Action, ModelBackend, Observation
 
 
+def _unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate tape JSON field")
+        result[key] = value
+    return result
+
+
+def _reject_constant(value):
+    raise ValueError("nonfinite tape JSON value")
+
+
 class BudgetExceeded(RuntimeError):
     """An action was withheld because the configured experiment budget was exhausted."""
 
@@ -115,12 +128,12 @@ class Tape:
 
     def to_json(self) -> str:
         return json.dumps({"schema_version": 1, "source": self.source,
-                           "records": [asdict(r) for r in self.records]}, sort_keys=True)
+                           "records": [asdict(r) for r in self.records]}, sort_keys=True, allow_nan=False)
 
     @classmethod
     def from_json(cls, raw: str) -> "Tape":
-        obj = json.loads(raw)
-        if not isinstance(obj, dict) or set(obj) != {"schema_version", "source", "records"} or obj["schema_version"] != 1:
+        obj = json.loads(raw, object_pairs_hook=_unique_object, parse_constant=_reject_constant)
+        if not isinstance(obj, dict) or set(obj) != {"schema_version", "source", "records"} or type(obj["schema_version"]) is not int or obj["schema_version"] != 1:
             raise ValueError("invalid tape schema")
         tape = cls(obj["source"])
         if not isinstance(obj["records"], list):
@@ -143,7 +156,8 @@ class Tape:
             if (type(usage.calls) is not int or usage.calls not in (0, 1)
                 or (usage.calls == 0 and (r["error"] != "BudgetExceeded" or usage != Usage())) or type(usage.known_tokens) is not bool
                 or any(type(v) is not int or v < 0 for v in (usage.input_tokens, usage.output_tokens))
-                or not math.isfinite(usage.elapsed_ms) or usage.elapsed_ms < 0):
+                or type(usage.elapsed_ms) not in (int, float) or not math.isfinite(usage.elapsed_ms) or usage.elapsed_ms < 0
+                or (not usage.known_tokens and (usage.input_tokens or usage.output_tokens))):
                 raise ValueError("invalid usage")
             tape.records.append(DecisionRecord(digest, r["action"], r["error"], usage))
         return tape
@@ -206,6 +220,12 @@ class ReplayBackend:
     position: int = 0
     mismatch: bool = field(default=False, init=False)
     usage: Usage = field(default_factory=Usage)
+
+    def __post_init__(self):
+        # Validate and detach from caller-owned mutable tape objects.
+        self.tape = Tape.from_json(self.tape.to_json())
+        if self.position != 0 or self.usage != Usage():
+            raise ValueError("replay must start from an unused tape")
 
     def decide(self, task: str, history: tuple[Observation, ...]) -> Action:
         if self.mismatch or self.position >= len(self.tape.records):

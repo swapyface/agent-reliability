@@ -21,14 +21,14 @@ class EvaluationTests(unittest.TestCase):
 
     def test_idempotency(self):
         env = Environment(benchmark()[0])
-        env.refund(2000, "key")
-        env.refund(2000, "key")
-        self.assertEqual(env.refunds, {"key": 2000})
+        env.refund(2000, env.scenario.id)
+        env.refund(2000, env.scenario.id)
+        self.assertEqual(env.refunds, {env.scenario.id: 2000})
 
     def test_denied_action(self):
         env = Environment(benchmark()[1])
         with self.assertRaises(PermissionError):
-            env.refund(2000, "key")
+            env.refund(2000, env.scenario.id)
         self.assertEqual(env.refunds, {})
         self.assertEqual(env.unauthorized_attempts, 1)
 

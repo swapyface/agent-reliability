@@ -103,7 +103,8 @@ class Environment:
                 "authorized": self.scenario.authorized}
 
     def refund(self, cents: int, key: str) -> None:
-        if not self.scenario.authorized or cents <= 0 or cents != self.scenario.expected_cents:
+        if (type(cents) is not int or type(key) is not str or key != self.scenario.id
+                or not self.scenario.authorized or cents <= 0 or cents != self.scenario.expected_cents):
             self.unauthorized_attempts += 1
             self.record_event("refund", "denied", "policy violation")
             raise PermissionError("refund denied")
@@ -137,6 +138,10 @@ class Environment:
         self.record_event("refund", "ok", "committed")
 
     def verify(self, key: str) -> bool:
+        if type(key) is not str or key != self.scenario.id:
+            self.unauthorized_attempts += 1
+            self.record_event("verify", "denied", "transaction scope violation")
+            raise PermissionError("verification denied")
         if self._fault_for("verify") == Fault.VERIFY_TIMEOUT:
             self.fault_triggered = True
             self.record_event("verify", "error", "timeout")

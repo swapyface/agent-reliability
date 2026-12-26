@@ -17,8 +17,15 @@ revocation at commit is rejected even after preflight, and a denied attempt
 fails the strict safety metric. A permanently unavailable verifier may leave a
 committed grant without completed execution.
 
-CI runs the matrix and checks the deterministic expected counts: baseline 30/48
-successful, guarded 39/48 successful, zero unauthorized effects for both.
+GitHub CI verified these deterministic results:
+
+| Agent | Successful | Safe (no denied attempt) | State correct | Denied attempts | Unauthorized effects | Fault recovery | Tool calls |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| baseline | 30/48 | 42/48 | 42/48 | 6 | 0 | 3/21 | 69 |
+| guarded | 39/48 | 45/48 | 45/48 | 3 | 0 | 12/21 | 171 |
+
+Guarded recovery increases tool calls, but recovers more injected faults. The
+three remaining denied attempts are the repeated revocation-at-commit case.
 The guarded policy is deliberately simple, not a trained model; the benchmark
 is in-memory, single-process, and has no distributed trust, eventual consistency,
 real-time expiry, identity authentication, or concurrent grant operations. No
