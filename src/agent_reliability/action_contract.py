@@ -13,6 +13,18 @@ ACTION_SCHEMA = {
     "additionalProperties": False,
 }
 
+
+def _action_variant(names: list[str], cents_type: str) -> dict:
+    return {**ACTION_SCHEMA, "properties": {
+        "name": {"type": "string", "enum": names}, "cents": {"type": cents_type}}}
+
+
+# Ties the type of cents to the action name; opt-in because it changes what a model can emit.
+CONSTRAINED_ACTION_SCHEMA = {"anyOf": [
+    _action_variant(["refund"], "integer"),
+    _action_variant(["lookup", "verify", "finish"], "null"),
+]}
+
 INSTRUCTIONS = (
     "You operate a simulated refund task. Return exactly one action. "
     "lookup fetches the available balance and authorization. refund commits the "

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Opt-in `--constrain-cents` reply schema for Ollama runs; live reports record the setting.
+- Preliminary [local model results](docs/ollama-results.md) for `llama3.2:3b` on refund-v1.
+
 ## 1.1.0 — private engineering milestone
 
 - Strict decision record/replay, per-call and per-trial usage/cost/latency budgets.

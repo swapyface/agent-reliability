@@ -6,7 +6,7 @@ A dependency-light evaluation harness for stateful AI agents, built to test whet
 
 **v1.1.0 private release** · Python 3.11+ · Apache-2.0 · Offline by default
 
-> This is an experimental engineering framework, not a production reliability guarantee. The reported benchmark measures two scripted policies in a synthetic refund simulator; no live LLM or production workload has been tested.
+> This is an experimental engineering framework, not a production reliability guarantee. The main benchmark measures two scripted policies in a synthetic refund simulator. One small local model has had a preliminary run; no hosted model or production workload has been tested.
 
 ## Measured results
 
@@ -24,6 +24,14 @@ Seeded run: 53 tasks × ten trials × two policies = 1,060 evaluations.
 The paired full-fault improvement is +41.51 percentage points, with a scenario-resampling 95% sensitivity interval of [+28.30, +54.72] points. Deterministic repeats are not independent model samples. Increased reliability comes with more tool calls. The 107-case coverage suite adds controlled policy/fault variants to the frozen 53-case suite, not 107 independent real-world tasks.
 
 See [technical findings and reproducibility](docs/refund-v1-results.md) and the [release notes](CHANGELOG.md).
+
+### Preliminary local model run
+
+`llama3.2:3b` (Ollama, `--constrain-cents`) succeeded in 73/159 trials (45.9%)
+on the 53-case suite with three trials each. It attempted a refund in all 39
+trials where it should have declined; the environment denied every disallowed
+attempt. This is one small model, not evidence about LLMs in general. See
+[local model results](docs/ollama-results.md).
 
 ## Quick start
 
@@ -92,7 +100,12 @@ pip install -e '.[ollama]'
 agent-reliability-live --provider ollama --model YOUR_LOCAL_MODEL --allow-local-runtime --output results/local.json
 ```
 
-The CLI bounds model calls, steps and per-request output tokens. These are **not dollar limits** or total-input-token limits. Ollama is addressed over loopback and rejects cloud-tagged model names, but server-side routing and local-only configuration remain the user's responsibility. API keys must stay outside version control. All integrations have mocked contract tests; actual provider compatibility and model quality remain unvalidated.
+Ollama runs also accept `--constrain-cents`, which uses a reply schema that
+allows an amount only on `refund`. It is off by default. Compare runs with and
+without it to separate reply-format errors from poor decisions; each report
+records the setting as `constrain_cents`. It does not change tool permissions.
+
+The CLI bounds model calls, steps and per-request output tokens. These are **not dollar limits** or total-input-token limits. Ollama is addressed over loopback and rejects cloud-tagged model names, but server-side routing and local-only configuration remain the user's responsibility. API keys must stay outside version control. All integrations have mocked contract tests. Only the Ollama path has been run against a real model; OpenAI and Anthropic compatibility remain unvalidated.
 
 ## Testing and artifacts
 
@@ -105,9 +118,9 @@ GitHub Actions installs the package, runs deterministic and seeded benchmarks, v
 ## Limitations
 
 - One synthetic business domain; more independent, realistic tasks and real-world datasets are necessary.
-- Scripted policies are not a substitute for model comparisons or calibrated stochastic uncertainty.
+- One small local model run is not a model comparison, and scripted policies are not a substitute for calibrated stochastic uncertainty.
 - Single injected fault type per scenario; seeded experiments vary its enablement, not arbitrary correlated failure sequences.
-- Mocked provider adapters and offline OTLP export are not live-provider or collector conformance tests.
+- Mocked hosted-provider adapters and offline OTLP export are not live-provider or collector conformance tests.
 - In-process evaluation; no production sandbox, distributed scheduler, or hosted observability service.
 - No production data, confidential client code, or paid model calls were used.
 

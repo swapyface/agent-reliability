@@ -41,6 +41,25 @@ class AdditionalBackendTests(unittest.TestCase):
         self.assertFalse(client.chat.call_args.kwargs["stream"])
         self.assertEqual(backend.output_tokens, 3)
 
+    def test_ollama_constrained_schema_is_opt_in(self):
+        client = Mock()
+        client.chat.return_value = NS(done=True, done_reason="stop",
+                                      message=NS(content='{"name":"finish","cents":null}'))
+        OllamaBackend(client, "local-test").decide("task", ())
+        self.assertNotIn("anyOf", client.chat.call_args.kwargs["format"])
+        OllamaBackend(client, "local-test", constrain_cents=True).decide("task", ())
+        variants = client.chat.call_args.kwargs["format"]["anyOf"]
+        allowed = {name: v["properties"]["cents"]["type"]
+                   for v in variants for name in v["properties"]["name"]["enum"]}
+        self.assertEqual(allowed, {"refund": "integer", "lookup": "null", "verify": "null", "finish": "null"})
+
+    def test_cli_rejects_constraint_for_other_providers(self):
+        argv = ["agent-reliability-live", "--provider", "openai", "--model", "test", "--allow-paid-api",
+                "--constrain-cents", "--output", "never.json"]
+        with patch("sys.argv", argv), redirect_stderr(StringIO()) as err, self.assertRaises(SystemExit):
+            main()
+        self.assertIn("--constrain-cents", err.getvalue())
+
     def test_ollama_rejects_incomplete_and_cloud_tag(self):
         client = Mock()
         client.chat.return_value = NS(done=True, done_reason="length")
