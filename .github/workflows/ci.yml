@@ -27,6 +27,9 @@ jobs:
       - run: agent-reliability --suite refund-v2 --trials 3 --output results/coverage.json
       - run: agent-reliability-report compare results/coverage.json
       - run: python -c "from importlib.metadata import version; from agent_reliability import __version__; assert version('agent-reliability') == __version__ == '1.0.0'"
+      - run: python -m agent_reliability.matrix --suite refund-v1 --trials 2 --output results/matrix.json
+      - run: python -m agent_reliability.matrix --suite refund-v1 --trials 2 --output results/matrix-repeat.json
+      - run: python -c "import json; a=json.load(open('results/matrix.json')); b=json.load(open('results/matrix-repeat.json')); assert a['semantic_sha256'] == b['semantic_sha256']"
       - uses: actions/upload-artifact@v4
         with:
           name: offline-evaluation
@@ -36,4 +39,5 @@ jobs:
             results/seeded.json
             results/otlp.json
             results/coverage.json
+            results/matrix.json
           retention-days: 14
