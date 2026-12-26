@@ -55,3 +55,21 @@ No raw hidden reasoning or provider credentials are included in traces.
 ## Paired seeded schedules and telemetry
 
 Fault enablement is sampled by hashing the experiment seed, scenario ID, and trial index, before execution, so all policies receive identical disturbance assignments. The schedule digest identifies realized fault assignments reproducibly. Realized activation is still outcome-dependent. Pairing checks reject differing scheduled faults; the fixed CI gate disallows sampled schedules. OTLP JSON represents an evaluation trial as one span with measured wall-clock start and monotonic elapsed duration, plus point events for tool outcomes and model proposals. It does not invent tool duration, retain raw observation text, or transmit telemetry.
+
+## Synthetic decision tapes and resource limits
+
+An offline recorder wraps the provider-neutral decision contract, captures a
+SHA-256 digest of the exact task and observation history, validates the returned
+action, sanitizes recognized errors, and tracks per-decision usage deltas.
+Replay does not invoke the underlying backend. It fails closed on input
+divergence, exhaustion, malformed tapes, or unused records; callers must invoke
+`assert_consumed()` even if the agent loop catches a replay exception.
+Zero-call budget rejections are recorded, so the same termination is replayable.
+The recorder requires explicitly labeled mock/synthetic data; the label is a
+caller assertion, not a provenance attestation. Hashing does not anonymize small
+input domains. Tapes are not cryptographically authenticated.
+Call limits are enforced before dispatch, and token, elapsed-time, and estimated
+cost limits are checked before/after dispatch. Missing token counters fail closed
+when a token/cost limit is configured. A post-call limit cannot undo resource
+consumption; elapsed time covers backend decision calls only and is not a hard
+deadline. Prices are supplied hypothetical per-million-token rates, not billing.
