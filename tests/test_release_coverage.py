@@ -22,7 +22,7 @@ class ReleaseCoverageTests(unittest.TestCase):
                 self.assertEqual(row.success, not persistent)
 
     def test_package_version(self):
-        self.assertEqual(__version__, "1.0.0")
+        self.assertEqual(__version__, "1.1.0")
 
 
 if __name__ == "__main__":

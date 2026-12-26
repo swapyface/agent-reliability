@@ -4,7 +4,7 @@ A dependency-light evaluation harness for stateful AI agents, built to test whet
 
 [![Evaluation CI](https://github.com/swapyface/agent-reliability/actions/workflows/ci.yml/badge.svg)](https://github.com/swapyface/agent-reliability/actions/workflows/ci.yml)
 
-**v1.0.0 private release** · Python 3.11+ · Apache-2.0 · Offline by default
+**v1.1.0 private release** · Python 3.11+ · Apache-2.0 · Offline by default
 
 > This is an experimental engineering framework, not a production reliability guarantee. The reported benchmark measures two scripted policies in a synthetic refund simulator; no live LLM or production workload has been tested.
 
@@ -23,7 +23,7 @@ Full-fault run: 53 tasks × five trials × two policies = 530 evaluations.
 Seeded run: 53 tasks × ten trials × two policies = 1,060 evaluations.
 The paired full-fault improvement is +41.51 percentage points, with a scenario-resampling 95% sensitivity interval of [+28.30, +54.72] points. Deterministic repeats are not independent model samples. Increased reliability comes with more tool calls. The 107-case coverage suite adds controlled policy/fault variants to the frozen 53-case suite, not 107 independent real-world tasks.
 
-See [technical findings and reproducibility](docs/refund-v1-results.md) and the [v1.0 release notes](CHANGELOG.md).
+See [technical findings and reproducibility](docs/refund-v1-results.md) and the [release notes](CHANGELOG.md).
 
 ## Quick start
 
@@ -187,3 +187,14 @@ grades and recorded state. Replay validates a detached tape snapshot, rejects
 duplicate JSON fields and nonfinite or malformed usage, and flags observable
 history mismatches. These controls detect internal inconsistency, not forged
 but self-consistent reports; they do not provide authentication or signatures.
+
+## Private v1.1 engineering milestone
+
+See [v1.1 verification and experimental findings](docs/v1.1-release.md). The
+CI artifact contains the clean-wheel regression report, paired scripted-policy
+matrix, configurable multi-fault report, independent access-provisioning report,
+HTML/OTLP exports, wheel, and a SHA-256 manifest. The release verifier independently
+replays every matrix trial and reproduces the multi-fault and access outcomes.
+The semantic digests exclude nondeterministic timing; file hashes identify
+specific generated artifacts. No APIs, external models, employer data, or live
+telemetry are used; no public release is authorized.

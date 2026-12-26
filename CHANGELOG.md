@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.0 — private engineering milestone
+
+- Strict decision record/replay, per-call and per-trial usage/cost/latency budgets.
+- Reproducible paired scripted-policy × harness matrix (424 trials).
+- Configurable repeated, co-occurring and persistent fault schedules, bounded recovery (72 trials).
+- Independent fictional access-provisioning suite with exact scope and approval checks (96 trials).
+- Hardened transaction permission boundary, trace grade consistency and tape validation.
+- Clean wheel install, independent artifact verification and SHA-256 manifest.
+
+See [v1.1 verification](docs/v1.1-release.md) for measured offline findings and limitations. No live model results, paid use or public release.
+
+
 ## 1.0.0 — 2026-12-25 (private release)
 
 - Stateful evaluation harness and reference policies.
