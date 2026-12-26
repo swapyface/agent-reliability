@@ -176,3 +176,14 @@ notes, idempotency and ambiguous commits. It compares an intentionally simple
 snapshot-based baseline against authoritative preflight plus bounded recovery.
 The simulator does not contact real IAM systems. Traces distinguish unauthorized
 attempts, effects, completion and state correctness. See [access benchmark](docs/access-results.md).
+
+### Boundary and trace validation
+
+The refund simulator now accepts only exact integer amounts and the current
+transaction's key at the write/verify boundary (including when called directly),
+not arbitrary keys. Report comparison and regression gating validate trace
+ordering, finite timing, event/decision status, counts, and agreement between
+grades and recorded state. Replay validates a detached tape snapshot, rejects
+duplicate JSON fields and nonfinite or malformed usage, and flags observable
+history mismatches. These controls detect internal inconsistency, not forged
+but self-consistent reports; they do not provide authentication or signatures.

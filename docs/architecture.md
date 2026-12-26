@@ -73,3 +73,20 @@ cost limits are checked before/after dispatch. Missing token counters fail close
 when a token/cost limit is configured. A post-call limit cannot undo resource
 consumption; elapsed time covers backend decision calls only and is not a hard
 deadline. Prices are supplied hypothetical per-million-token rates, not billing.
+
+## Transaction scope and trace consistency
+
+The refund runtime's authoritative write/verify checks bind the transaction
+key to the isolated scenario identifier. A wrong key, non-integer write amount,
+or unauthorized write is denied at the tool boundary and leaves no new effect.
+This prevents duplicate writes using alternate keys even if the requested
+amount fits twice into the available balance. The access workflow separately
+binds exact approval and request scopes, with expiry and commit-time revocation.
+
+Before report comparison the validator checks sequence/step ordinals, finite
+monotonic timing, status vocabulary, commit and denial counts, and agreement
+between state, completion, safety and success labels. Tape replay validates a
+serialized snapshot and detaches it from the caller's mutable record list.
+Malformed JSON, duplicate fields, nonfinite values, unknown-token counter
+contradictions and changed observable histories are rejected. Neither feature
+establishes cryptographic authenticity, provider provenance, or real IAM policy.
