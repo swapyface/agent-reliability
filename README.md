@@ -122,3 +122,15 @@ GitHub Actions installs the package, runs deterministic and seeded benchmarks, v
 - [OpenTelemetry OTLP specification](https://opentelemetry.io/docs/specs/otlp/)
 
 These resources informed the design; the implementation and synthetic fixtures are original.
+
+### Offline decision recording and usage budgets
+
+`agent_reliability.replay` provides `RecordingBackend`, `ReplayBackend`, `Tape`,
+`Budget`, and `Price` for mocked/synthetic experiments. Wrap a fresh backend per
+trial, serialize the tape, replay against the same task and observations, and
+call `assert_consumed()` to reject incomplete or divergent replay. Tapes contain
+validated structured actions, hashed observable inputs, sanitized error classes,
+and per-decision usage; never raw model responses or provider credentials.
+Explicit hypothetical USD/token rates are estimates, not actual charges.
+Post-response token, time, and cost checks withhold actions after an overrun;
+they cannot prevent the already-spent resources or interrupt a blocked call.
