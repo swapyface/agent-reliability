@@ -1,7 +1,8 @@
 """Optional Anthropic and local Ollama adapters; zero requests on import."""
 from dataclasses import dataclass
 from typing import Any
-from .action_contract import ACTION_SCHEMA, INSTRUCTIONS, parse_action, parse_json_action, task_payload
+from .action_contract import (ACTION_SCHEMA, CONSTRAINED_ACTION_SCHEMA, INSTRUCTIONS, parse_action,
+                              parse_json_action, task_payload)
 from .model_harness import Action, Observation
 
 
@@ -50,6 +51,8 @@ class AnthropicBackend(BudgetedBackend):
 
 @dataclass
 class OllamaBackend(BudgetedBackend):
+    constrain_cents: bool = False
+
     def decide(self, task: str, history: tuple[Observation, ...]) -> Action:
         if "cloud" in self.model.lower():
             raise ValueError("select a locally hosted model, not a cloud-tagged model")
@@ -59,7 +62,7 @@ class OllamaBackend(BudgetedBackend):
                 model=self.model,
                 messages=[{"role": "system", "content": INSTRUCTIONS},
                           {"role": "user", "content": task_payload(task, history)}],
-                format=ACTION_SCHEMA, stream=False,
+                format=CONSTRAINED_ACTION_SCHEMA if self.constrain_cents else ACTION_SCHEMA, stream=False,
                 options={"num_predict": self.max_output_tokens},
             )
         except Exception as exc:

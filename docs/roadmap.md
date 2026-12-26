@@ -18,7 +18,7 @@
 
 ## Beyond v1.1
 
-- Live model comparisons after explicit paid-use approval or a verified local runtime.
+- Live model comparisons (one preliminary [local model run](ollama-results.md) is done; paid use still needs explicit approval).
 - Additional independent domains, controlled context degradation, and concurrency testing.
 - Collector conformance tests, cryptographically authenticated traces, MCP tools, distributed execution and production-grade isolation.
 - Public release only after explicit approval.

@@ -16,6 +16,8 @@ def main():
     parser.add_argument("--model", required=True)
     parser.add_argument("--provider", choices=("openai", "anthropic", "ollama"), default="openai")
     parser.add_argument("--allow-local-runtime", action="store_true")
+    parser.add_argument("--constrain-cents", action="store_true",
+                        help="Ollama only: the reply schema permits an amount only on refund")
     parser.add_argument("--suite", choices=("smoke", "refund-v1", "refund-v2"), default="smoke")
     parser.add_argument("--allow-paid-api", action="store_true")
     parser.add_argument("--trials", type=int, default=1)
@@ -30,6 +32,8 @@ def main():
         parser.error("local execution requires explicit --allow-local-runtime")
     if args.provider == "ollama" and "cloud" in args.model.lower():
         parser.error("choose a locally hosted model, not a cloud-tagged model")
+    if args.constrain_cents and args.provider != "ollama":
+        parser.error("--constrain-cents is only supported with --provider ollama")
     if min(args.trials, args.max_steps, args.max_output_tokens, args.max_api_calls) < 1:
         parser.error("budgets must be positive")
     suite = load_suite(args.suite)
@@ -57,12 +61,13 @@ def main():
     rows, usage = [], []
     for scenario in scenarios:
         for i in range(args.trials):
-            backend = backend_type(client, args.model, args.max_output_tokens, args.max_steps)
+            options = {"constrain_cents": True} if args.constrain_cents else {}
+            backend = backend_type(client, args.model, args.max_output_tokens, args.max_steps, **options)
             result = run_trial(ModelAgent(backend, args.max_steps, args.model), scenario, i)
             rows.append(result)
             usage.append({"calls": backend.calls, "input_tokens": backend.input_tokens,
                           "output_tokens": backend.output_tokens})
-    result = {"provider": args.provider, "model": args.model, "suite": suite.id, "suite_sha256": suite.digest, "summary": summarize(rows),
+    result = {"provider": args.provider, "model": args.model, "constrain_cents": args.constrain_cents, "suite": suite.id, "suite_sha256": suite.digest, "summary": summarize(rows),
               "usage": {key: sum(u[key] for u in usage) for key in usage[0]},
               "diagnostics": diagnostic_summary(rows, suite.categories),
               "traces": [dict(asdict(row), failure_label=failure_label(row)) for row in rows]}
