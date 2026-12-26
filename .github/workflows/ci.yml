@@ -26,12 +26,24 @@ jobs:
       - run: agent-reliability-report otel results/installed.json --output results/otlp.json
       - run: agent-reliability --suite refund-v2 --trials 3 --output results/coverage.json
       - run: agent-reliability-report compare results/coverage.json
-      - run: python -c "from importlib.metadata import version; from agent_reliability import __version__; assert version('agent-reliability') == __version__ == '1.0.0'"
+      - run: python -c "from importlib.metadata import version; from agent_reliability import __version__; assert version('agent-reliability') == __version__ == '1.1.0'"
       - run: python -m agent_reliability.matrix --suite refund-v1 --trials 2 --output results/matrix.json
       - run: python -m agent_reliability.matrix --suite refund-v1 --trials 2 --output results/matrix-repeat.json
       - run: python -c "import json; a=json.load(open('results/matrix.json')); b=json.load(open('results/matrix-repeat.json')); assert a['semantic_sha256'] == b['semantic_sha256']"
       - run: python -m agent_reliability.multifault --output results/multifault.json
       - run: python -m agent_reliability.access_benchmark --output results/access.json
+      - name: Build wheel and verify isolated install
+        shell: bash
+        run: |
+          python -m pip wheel --no-deps . -w dist
+          python -m venv "$RUNNER_TEMP/agent-reliability-clean"
+          CLEAN="$RUNNER_TEMP/agent-reliability-clean/bin"
+          "$CLEAN/python" -m pip install --no-index --no-deps dist/agent_reliability-1.1.0-*.whl
+          cd "$RUNNER_TEMP"
+          "$CLEAN/python" -c "import sys, pathlib, agent_reliability; from importlib.metadata import version; assert version('agent-reliability') == agent_reliability.__version__ == '1.1.0'; assert pathlib.Path(agent_reliability.__file__).is_relative_to(pathlib.Path(sys.prefix))"
+          "$CLEAN/agent-reliability" --suite refund-v1 --trials 5 --output "$GITHUB_WORKSPACE/results/clean-installed.json"
+          "$CLEAN/agent-reliability-report" gate "$GITHUB_WORKSPACE/results/clean-installed.json"
+          "$CLEAN/python" -m agent_reliability.release_verify --results "$GITHUB_WORKSPACE/results" --commit "$GITHUB_SHA" --wheel "$GITHUB_WORKSPACE"/dist/agent_reliability-1.1.0-*.whl
       - uses: actions/upload-artifact@v4
         with:
           name: offline-evaluation
@@ -44,4 +56,9 @@ jobs:
             results/matrix.json
             results/multifault.json
             results/access.json
-          retention-days: 14
+            results/clean-installed.json
+            results/matrix-repeat.json
+            results/release-manifest.json
+            dist/*.whl
+          if-no-files-found: error
+          retention-days: 30
