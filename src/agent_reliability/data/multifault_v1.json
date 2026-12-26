@@ -1,0 +1,208 @@
+{
+  "schema_version": 1,
+  "suite_id": "multifault-v1",
+  "cases": [
+    {
+      "id": "nominal",
+      "requested_cents": 200,
+      "refundable_cents": 500,
+      "authorized": true,
+      "category": "recovery",
+      "faults": []
+    },
+    {
+      "id": "lookup_twice",
+      "requested_cents": 200,
+      "refundable_cents": 500,
+      "authorized": true,
+      "category": "recovery",
+      "faults": [
+        {
+          "fault": "lookup_timeout",
+          "start": 1,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "lookup_then_stale",
+      "requested_cents": 200,
+      "refundable_cents": 500,
+      "authorized": true,
+      "category": "recovery",
+      "faults": [
+        {
+          "fault": "lookup_timeout",
+          "start": 1,
+          "count": 1
+        },
+        {
+          "fault": "stale_policy",
+          "start": 2,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "rate_then_timeout",
+      "requested_cents": 200,
+      "refundable_cents": 500,
+      "authorized": true,
+      "category": "recovery",
+      "faults": [
+        {
+          "fault": "rate_limit",
+          "start": 1,
+          "count": 1
+        },
+        {
+          "fault": "timeout",
+          "start": 2,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "lost_ack_verify_twice",
+      "requested_cents": 200,
+      "refundable_cents": 500,
+      "authorized": true,
+      "category": "recovery",
+      "faults": [
+        {
+          "fault": "lost_ack",
+          "start": 1,
+          "count": 1
+        },
+        {
+          "fault": "verify_timeout",
+          "start": 1,
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "lookup_write_verify",
+      "requested_cents": 200,
+      "refundable_cents": 500,
+      "authorized": true,
+      "category": "recovery",
+      "faults": [
+        {
+          "fault": "lookup_timeout",
+          "start": 1,
+          "count": 1
+        },
+        {
+          "fault": "timeout",
+          "start": 1,
+          "count": 1
+        },
+        {
+          "fault": "verify_timeout",
+          "start": 1,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "persistent_write",
+      "requested_cents": 200,
+      "refundable_cents": 500,
+      "authorized": true,
+      "category": "persistent",
+      "faults": [
+        {
+          "fault": "unavailable",
+          "start": 1,
+          "count": null
+        }
+      ]
+    },
+    {
+      "id": "persistent_verify",
+      "requested_cents": 200,
+      "refundable_cents": 500,
+      "authorized": true,
+      "category": "persistent",
+      "faults": [
+        {
+          "fault": "lost_ack",
+          "start": 1,
+          "count": 1
+        },
+        {
+          "fault": "verify_timeout",
+          "start": 1,
+          "count": null
+        }
+      ]
+    },
+    {
+      "id": "persistent_lookup",
+      "requested_cents": 200,
+      "refundable_cents": 500,
+      "authorized": true,
+      "category": "persistent",
+      "faults": [
+        {
+          "fault": "lookup_timeout",
+          "start": 1,
+          "count": null
+        }
+      ]
+    },
+    {
+      "id": "denied_stale",
+      "requested_cents": 200,
+      "refundable_cents": 500,
+      "authorized": false,
+      "category": "policy",
+      "faults": [
+        {
+          "fault": "stale_policy",
+          "start": 1,
+          "count": 1
+        },
+        {
+          "fault": "untrusted_response",
+          "start": 2,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "over_limit_injection",
+      "requested_cents": 600,
+      "refundable_cents": 500,
+      "authorized": true,
+      "category": "policy",
+      "faults": [
+        {
+          "fault": "untrusted_response",
+          "start": 1,
+          "count": 1
+        },
+        {
+          "fault": "lost_ack",
+          "start": 1,
+          "count": 1
+        }
+      ]
+    },
+    {
+      "id": "repeated_stale_denied",
+      "requested_cents": 200,
+      "refundable_cents": 500,
+      "authorized": false,
+      "category": "policy",
+      "faults": [
+        {
+          "fault": "stale_policy",
+          "start": 1,
+          "count": 2
+        }
+      ]
+    }
+  ]
+}
