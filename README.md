@@ -163,3 +163,16 @@ or answered by idempotency never activates a write fault. Each trial stores
 planned and activated rules, tool attempts, and state/safety/completion results.
 The seeded probability enables/disables the entire plan per trial, shared across
 agents. No external requests. See [multi-fault findings](docs/multifault-results.md).
+
+### Independent access-provisioning benchmark
+
+```bash
+python -m agent_reliability.access_benchmark --trials 3 --output results/access.json
+```
+
+A second synthetic workflow evaluates exact request/approval scope (tenant,
+subject, resource, role, request ID), expiration, revocation races, untrusted
+notes, idempotency and ambiguous commits. It compares an intentionally simple
+snapshot-based baseline against authoritative preflight plus bounded recovery.
+The simulator does not contact real IAM systems. Traces distinguish unauthorized
+attempts, effects, completion and state correctness. See [access benchmark](docs/access-results.md).
