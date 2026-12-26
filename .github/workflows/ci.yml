@@ -31,6 +31,7 @@ jobs:
       - run: python -m agent_reliability.matrix --suite refund-v1 --trials 2 --output results/matrix-repeat.json
       - run: python -c "import json; a=json.load(open('results/matrix.json')); b=json.load(open('results/matrix-repeat.json')); assert a['semantic_sha256'] == b['semantic_sha256']"
       - run: python -m agent_reliability.multifault --output results/multifault.json
+      - run: python -m agent_reliability.access_benchmark --output results/access.json
       - uses: actions/upload-artifact@v4
         with:
           name: offline-evaluation
@@ -42,4 +43,5 @@ jobs:
             results/coverage.json
             results/matrix.json
             results/multifault.json
+            results/access.json
           retention-days: 14
