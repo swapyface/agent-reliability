@@ -134,3 +134,16 @@ and per-decision usage; never raw model responses or provider credentials.
 Explicit hypothetical USD/token rates are estimates, not actual charges.
 Post-response token, time, and cost checks withhold actions after an overrun;
 they cannot prevent the already-spent resources or interrupt a blocked call.
+
+### Paired scripted-policy × harness experiment
+
+```bash
+python -m agent_reliability.matrix --suite refund-v1 --trials 2 --seed 42 --steps 4 8 --output results/matrix.json
+```
+
+The matrix compares two deliberately scripted synthetic decision policies at two
+step limits using the same case/fault schedule. Every trial is recorded and
+replayed, and the report includes per-trial measured backend latency, call
+counts, synthetic token proxies, hypothetical cost, and replay verification.
+See [offline experiment findings](docs/matrix-results.md). No model inference
+or API calls are performed by this command.
