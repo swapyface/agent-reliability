@@ -60,6 +60,10 @@ agent-reliability-report otel results/seeded.json --output results/otlp.json
 
 ## Architecture
 
+![Agent evaluation & reliability — system overview](docs/architecture.svg)
+
+The policy proposes typed actions; independent tool enforcement and final-state grading remain authoritative. The fault schedule is paired across policies, while actual fault activation depends on attempted actions. Reports and gates use observed state and traces.
+
 ```mermaid
 flowchart LR
     A[Versioned Tasks and Seeded Schedule] --> B[Isolated Trial Runner]

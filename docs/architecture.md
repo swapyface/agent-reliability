@@ -1,5 +1,9 @@
 # Architecture and methodology
 
+![System overview](architecture.svg)
+
+The policy proposes typed actions; independent tool enforcement and final-state grading remain authoritative. The fault schedule is paired across policies, while actual fault activation depends on attempted actions. Reports and gates use observed state and traces.
+
 ## Contracts
 
 - Scenario: immutable synthetic input, policy and fault configuration; expected outcome computed outside the agent.
