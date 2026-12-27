@@ -1,6 +1,6 @@
 # Development roadmap
 
-## Private v1.0 scope (implemented and verified)
+## v1.0 scope (implemented and verified)
 
 - Stateful tool-agent simulator and independent outcome/safety evaluation.
 - Versioned 53-case regression suite plus 54 policy/fault matrix variants (107 coverage cases).
@@ -9,7 +9,7 @@
 - Statistical comparison, regression CI gate, portable report explorer, offline OTLP export.
 - Installable package, documented results, limitations and architecture.
 
-## Private v1.1 (implemented; verification by release CI)
+## v1.1 (implemented; verification by release CI)
 
 - Mock/synthetic decision record/replay; per-trial usage and hypothetical cost budgets.
 - Reproducible scripted policy × harness matrix and offline findings.
@@ -21,6 +21,6 @@
 - Live model comparisons (one preliminary [local model run](ollama-results.md) is done; paid use still needs explicit approval).
 - Additional independent domains, controlled context degradation, and concurrency testing.
 - Collector conformance tests, cryptographically authenticated traces, MCP tools, distributed execution and production-grade isolation.
-- Public release only after explicit approval.
+- Further releases follow the documented verification profile.
 
 No real client data or proprietary code. No model API calls are required for the offline v1.0.

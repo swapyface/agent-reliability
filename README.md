@@ -4,7 +4,7 @@ A dependency-light evaluation harness for stateful AI agents, built to test whet
 
 [![Evaluation CI](https://github.com/swapyface/agent-reliability/actions/workflows/ci.yml/badge.svg)](https://github.com/swapyface/agent-reliability/actions/workflows/ci.yml)
 
-**v1.1.0 private release** · Python 3.11+ · Apache-2.0 · Offline by default
+**v1.1.0** · Python 3.11+ · Apache-2.0 · Offline by default
 
 > This is an experimental engineering framework, not a production reliability guarantee. The main benchmark measures two scripted policies in a synthetic refund simulator. One small local model has had a preliminary run; no hosted model or production workload has been tested.
 
@@ -113,7 +113,7 @@ The CLI bounds model calls, steps and per-request output tokens. These are **not
 PYTHONPATH=src python -m unittest discover -s tests -v
 ```
 
-GitHub Actions installs the package, runs deterministic and seeded benchmarks, verifies the frozen regression gate, checks the expanded suite, and uploads private HTML, JSON and OTLP artifacts.
+GitHub Actions installs the package, runs deterministic and seeded benchmarks, verifies the frozen regression gate, checks the expanded suite, and uploads HTML, JSON and OTLP artifacts.
 
 ## Limitations
 
@@ -201,7 +201,7 @@ duplicate JSON fields and nonfinite or malformed usage, and flags observable
 history mismatches. These controls detect internal inconsistency, not forged
 but self-consistent reports; they do not provide authentication or signatures.
 
-## Private v1.1 engineering milestone
+## v1.1 engineering milestone
 
 See [v1.1 verification and experimental findings](docs/v1.1-release.md). The
 CI artifact contains the clean-wheel regression report, paired scripted-policy
@@ -210,4 +210,14 @@ HTML/OTLP exports, wheel, and a SHA-256 manifest. The release verifier independe
 replays every matrix trial and reproduces the multi-fault and access outcomes.
 The semantic digests exclude nondeterministic timing; file hashes identify
 specific generated artifacts. No APIs, external models, employer data, or live
-telemetry are used; no public release is authorized.
+telemetry are used by the offline verification profile.
+
+## Benchmark visualization and demonstration
+
+![Measured benchmark chart](docs/benchmark-chart.svg)
+
+Source: [docs/refund-v1-results.md](docs/refund-v1-results.md). 53 tasks × 5 trials per policy; synthetic scripted-policy benchmark.
+
+[Watch the short demonstration / benchmark walkthrough](docs/demo.mp4). See [demonstration notes](docs/demo.md) for reproduction and scope.
+
+[Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md)
